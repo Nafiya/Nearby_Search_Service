@@ -1,0 +1,104 @@
+<div class="nearby-container">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>📍 Nearby Finder</h1>
+        <p class="welcome">Welcome, {{ userName }}!</p>
+      </div>
+      <button class="logout-btn" (click)="logout()">Logout</button>
+    </div>
+  </header>
+
+  <!-- Filters -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="radius">Search Radius</label>
+      <select id="radius" [(ngModel)]="selectedRadius" (change)="onRadiusChange()">
+        <option [value]="1">1 km</option>
+        <option [value]="2">2 km</option>
+        <option [value]="5">5 km</option>
+        <option [value]="10">10 km</option>
+        <option [value]="20">20 km</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="type">Place Type</label>
+      <select id="type" [(ngModel)]="selectedType" (change)="onTypeChange()">
+        <option *ngFor="let type of placeTypes" [value]="type.value">
+          {{ type.label }}
+        </option>
+      </select>
+    </div>
+
+    <button class="refresh-btn" (click)="loadUserLocation()" [disabled]="isLoading">
+      🔄 Refresh Location
+    </button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <div class="spinner"></div>
+    <p>Finding places near you...</p>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="errorMessage && !isLoading" class="error-container">
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Places Grid -->
+  <div *ngIf="!isLoading && !errorMessage" class="places-grid">
+    <div *ngIf="filteredPlaces.length === 0" class="no-places">
+      <p>No places found within {{ selectedRadius }} km</p>
+      <button class="try-again-btn" (click)="onRadiusChange()">
+        Try increasing search radius
+      </button>
+    </div>
+
+    <div *ngFor="let place of filteredPlaces" class="place-card">
+      <div class="place-header">
+        <div class="place-icon">{{ getTypeIcon(place.type) }}</div>
+        <div class="place-title-section">
+          <h3>{{ place.name }}</h3>
+          <span class="place-type">{{ getTypeLabel(place.type) }}</span>
+        </div>
+      </div>
+
+      <p class="place-description">{{ place.description }}</p>
+
+      <div class="place-details">
+        <div class="detail-item">
+          <span class="detail-label">📍</span>
+          <span class="detail-value">{{ place.address }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="place.distance">
+          <span class="detail-label">📏</span>
+          <span class="detail-value">{{ place.distance | number: '1.2-2' }} km away</span>
+        </div>
+
+        <div class="detail-item" *ngIf="place.rating">
+          <span class="detail-label">⭐</span>
+          <span class="detail-value">{{ place.rating }} / 5.0</span>
+        </div>
+
+        <div class="detail-item" *ngIf="place.priceRange">
+          <span class="detail-label">💰</span>
+          <span class="detail-value">{{ place.priceRange }}</span>
+        </div>
+
+        <div class="detail-item" *ngIf="place.phoneNumber">
+          <span class="detail-label">📞</span>
+          <span class="detail-value">{{ place.phoneNumber }}</span>
+        </div>
+      </div>
+
+      <div class="place-footer">
+        <button class="action-btn primary">View Details</button>
+        <button class="action-btn secondary">Get Directions</button>
+      </div>
+    </div>
+  </div>
+</div>
